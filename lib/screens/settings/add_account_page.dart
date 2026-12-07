@@ -14,6 +14,7 @@ class _AddAccountPageState extends State<AddAccountPage> {
   final _passwordController = TextEditingController();
   
   bool _isLogginIn = false;
+  bool _useLoginKey = false;
   bool _manualSchoolEntry = false;
   bool _isSearching = false;
   List<SchoolSearchResult> _searchResults = [];
@@ -65,6 +66,30 @@ class _AddAccountPageState extends State<AddAccountPage> {
     });
   }
 
+  Future<void> _scanQr() async {
+    final result = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const QrScannerPage()),
+    );
+    if (result == null || !mounted) return;
+    final q = Uri.parse(result.replaceFirst(RegExp('^untis://', caseSensitive: false), 'https://')).queryParameters;
+    final url = q['url'], school = q['school'], user = q['user'], key = q['key'];
+    if (url == null || school == null || user == null || key == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppL10n.of(appLocaleNotifier.value).loginInvalidQrCode)),
+      );
+      return;
+    }
+    setState(() {
+      _serverController.text = url;
+      _schoolController.text = school;
+      _userController.text = user;
+      _passwordController.text = key;
+      _useLoginKey = true;
+      _manualSchoolEntry = true;
+    });
+    await _login();
+  }
+
   Future<void> _login() async {
     final server = _serverController.text.trim();
     final school = _schoolController.text.trim();
@@ -86,7 +111,7 @@ class _AddAccountPageState extends State<AddAccountPage> {
         password: pass,
         client: 'UntisPlus',
         requestId: 'multiaccount',
-        useLoginKey: false,
+        useLoginKey: _useLoginKey,
         serverUrl: server,
         school: school,
       );
@@ -97,7 +122,7 @@ class _AddAccountPageState extends State<AddAccountPage> {
           'password': pass,
           'schoolUrl': server,
           'schoolName': school,
-          'loginCredentialMode': 'password',
+          'loginCredentialMode': _useLoginKey ? 'loginKey' : 'password',
           'sessionId': res['sessionId']?.toString() ?? '',
           'personId': (res['personId'] as num?)?.toInt() ?? 0,
           'personType': (res['personType'] as num?)?.toInt() ?? 0,
@@ -147,6 +172,12 @@ class _AddAccountPageState extends State<AddAccountPage> {
           child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
+            FilledButton.tonalIcon(
+              onPressed: _isLogginIn ? null : _scanQr,
+              icon: const Icon(Icons.qr_code_scanner_rounded),
+              label: Text(AppL10n.of(appLocaleNotifier.value).loginScanQrCode),
+            ),
+            const SizedBox(height: 16),
             if (!_manualSchoolEntry) ...[
               TextField(
                 onChanged: _onSearchChanged,

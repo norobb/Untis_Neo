@@ -150,6 +150,70 @@ class UntisPlusApp extends StatelessWidget {
                         ),
                       ),
                     ),
+                    filledButtonTheme: FilledButtonThemeData(
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 52),
+                        textStyle: baseText.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            tokens.radiusMedium,
+                          ),
+                        ),
+                      ),
+                    ),
+                    outlinedButtonTheme: OutlinedButtonThemeData(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 52),
+                        side: BorderSide(
+                          color: scheme.outlineVariant.withValues(alpha: 0.7),
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            tokens.radiusMedium,
+                          ),
+                        ),
+                      ),
+                    ),
+                    dialogTheme: DialogThemeData(
+                      backgroundColor: scheme.surfaceContainerHigh,
+                      surfaceTintColor: Colors.transparent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          tokens.radiusXLarge,
+                        ),
+                      ),
+                    ),
+                    bottomSheetTheme: BottomSheetThemeData(
+                      backgroundColor: scheme.surfaceContainerHigh,
+                      surfaceTintColor: Colors.transparent,
+                      showDragHandle: true,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(28),
+                        ),
+                      ),
+                    ),
+                    snackBarTheme: SnackBarThemeData(
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          tokens.radiusMedium,
+                        ),
+                      ),
+                    ),
+                    listTileTheme: ListTileThemeData(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          tokens.radiusMedium,
+                        ),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 2,
+                      ),
+                    ),
                     chipTheme: ChipThemeData(
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(

@@ -1140,28 +1140,18 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
     final isUser = message['role'] == 'user';
     final bubble = Container(
       margin: const EdgeInsets.only(bottom: 12),
-      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.8),
+      constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.84),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        gradient: isUser
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [cs.primary, cs.secondary],
-              )
-            : LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  cs.surfaceContainerHigh.withValues(alpha: 0.72),
-                  cs.surfaceContainerHighest.withValues(alpha: 0.58),
-                ],
-              ),
+        color: isUser ? cs.primary : cs.surfaceContainerHigh,
+        border: isUser
+            ? null
+            : Border.all(color: cs.outlineVariant.withValues(alpha: 0.4)),
         borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(20),
-          topRight: const Radius.circular(20),
-          bottomLeft: Radius.circular(isUser ? 20 : 4),
-          bottomRight: Radius.circular(isUser ? 4 : 20),
+          topLeft: const Radius.circular(22),
+          topRight: const Radius.circular(22),
+          bottomLeft: Radius.circular(isUser ? 22 : 6),
+          bottomRight: Radius.circular(isUser ? 6 : 22),
         ),
       ),
       child: isUser
@@ -1180,7 +1170,7 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
                   color: cs.onSurface,
-                  height: 1.25,
+                  height: 1.4,
                 ),
                 strong: GoogleFonts.outfit(
                   fontSize: 15,
@@ -1262,10 +1252,10 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 8, 16, 16 + MediaQuery.of(context).padding.bottom),
       child: Container(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.fromLTRB(4, 4, 6, 4),
         decoration: BoxDecoration(
           color: cs.surfaceContainerHigh.withValues(alpha: 0.88),
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(30),
           border: Border.all(color: cs.outlineVariant.withValues(alpha: 0.35)),
         ),
         child: Column(
@@ -1323,6 +1313,8 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                   child: TextField(
                     controller: _inputController,
                     textInputAction: TextInputAction.send,
+                    minLines: 1,
+                    maxLines: 4,
                     onSubmitted: (_) => _send(),
                     style: GoogleFonts.outfit(fontSize: 15),
                     decoration: InputDecoration(
@@ -1342,12 +1334,16 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                 ),
                 const SizedBox(width: 8),
                 AnimatedOpacity(
-                  opacity: _thinking ? 0.4 : 1.0,
+                  opacity: _thinking ? 0.5 : 1.0,
                   duration: const Duration(milliseconds: 200),
-                  child: FloatingActionButton.small(
+                  child: IconButton.filled(
                     onPressed: _thinking ? null : _send,
-                    heroTag: null,
-                    child: Icon(_thinking ? Icons.hourglass_top_rounded : Icons.send_rounded),
+                    tooltip: appLocaleNotifier.value.toLowerCase().startsWith('de')
+                        ? 'Senden'
+                        : 'Send',
+                    icon: Icon(
+                      _thinking ? Icons.hourglass_top_rounded : Icons.arrow_upward_rounded,
+                    ),
                   ),
                 ),
               ],
@@ -1420,23 +1416,37 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
   Widget _buildEmptyState(ColorScheme cs) {
     final l = AppL10n.of(appLocaleNotifier.value);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+      padding: const EdgeInsets.fromLTRB(24, 32, 24, 8),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.tips_and_updates_rounded, size: 40, color: cs.primary.withValues(alpha: 0.5)),
-          const SizedBox(height: 12),
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: cs.primaryContainer,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Icon(
+              Icons.auto_awesome_rounded,
+              size: 36,
+              color: cs.onPrimaryContainer,
+            ),
+          ),
+          const SizedBox(height: 18),
           Text(
             l.aiKnowsSchedule,
-            style: GoogleFonts.outfit(fontWeight: FontWeight.w800, fontSize: 17),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(fontWeight: FontWeight.w800, fontSize: 20),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             l.aiAskAnything,
-            style: GoogleFonts.outfit(fontSize: 14, color: cs.onSurfaceVariant),
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(fontSize: 14.5, color: cs.onSurfaceVariant),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 28),
           Wrap(
+            alignment: WrapAlignment.center,
             spacing: 8,
             runSpacing: 8,
             children: _buildContextualChips()
@@ -1444,10 +1454,10 @@ class _AiAssistantPageState extends State<AiAssistantPage> {
                   (s) => ActionChip(
                     label: Text(
                       s,
-                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13.5),
                     ),
-                    backgroundColor: cs.primaryContainer,
-                    side: BorderSide.none,
+                    backgroundColor: cs.surfaceContainerHigh,
+                    side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5)),
                     onPressed: () => _sendQuickPrompt(s),
                   ),
                 )
@@ -1541,7 +1551,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _tutorialStep = 0;
   StreamSubscription<NotificationActionEvent>? _notificationActionSub;
 
-  static const List<int> _tutorialTargets = [0, 1, 2, 3];
+  static const List<int> _tutorialTargets = [0, 1, 4, 5];
 
   @override
   void initState() {
@@ -1936,315 +1946,179 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
+  static const List<int> _moreIndices = [1, 4, 5];
+
   Widget _buildFloatingNavBar(BuildContext context, ColorScheme cs) {
-    final timetableSelected = _selectedIndex == 0;
     final l = AppL10n.of(appLocaleNotifier.value);
+    final moreSelected = _moreIndices.contains(_selectedIndex);
+    final moreTutorial = _moreIndices.any(_isTutorialTarget);
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 24),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Flexible(
-              child: TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0.0, end: 1.0),
-              duration: const Duration(milliseconds: 560),
-              curve: _kSmoothBounce,
-              builder: (context, val, child) {
-                return Transform.translate(
-                  offset: Offset(0, (1 - val) * 26),
-                  child: Opacity(opacity: val.clamp(0, 1), child: child),
-                );
-              },
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(35),
-                child: _withOptionalBackdropBlur(
-                  sigmaX: 16,
-                  sigmaY: 16,
-                  child: const SizedBox.shrink(),
-                  childBuilder: (enabled) => AnimatedContainer(
-                    duration: const Duration(milliseconds: 380),
-                    curve: _kSoftBounce,
-                    height: 70,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    decoration: BoxDecoration(
-                      color: enabled
-                          ? Color.alphaBlend(
-                              cs.primaryContainer.withValues(alpha: 0.18),
-                              cs.surface.withValues(alpha: 0.72),
-                            )
-                          : cs.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(35),
-                      border: Border.all(
-                        color: cs.primary.withValues(alpha: 0.18),
-                        width: 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: cs.shadow.withValues(alpha: 0.08),
-                          blurRadius: 24,
-                          offset: const Offset(0, 8),
-                        ),
-                        BoxShadow(
-                          color: cs.shadow.withValues(alpha: 0.04),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _navIconBtn(
-                          cs: cs,
-                          icon: Icons.assignment_outlined,
-                          selectedIcon: Icons.assignment_rounded,
-                          label: l.navExams,
-                          selected: _selectedIndex == 1,
-                          onTap: () => _onNavTap(1),
-                          tutorialHighlight: _isTutorialTarget(1),
-                        ),
-                        const SizedBox(width: 4),
-                        _navIconBtn(
-                          cs: cs,
-                          icon: Icons.book_outlined,
-                          selectedIcon: Icons.book,
-                          label: 'Hausaufgaben',
-                          selected: _selectedIndex == 2,
-                          onTap: () => _onNavTap(2),
-                        ),
-                        const SizedBox(width: 4),
-                        _navIconBtn(
-                          cs: cs,
-                          icon: Icons.calculate_outlined,
-                          selectedIcon: Icons.calculate,
-                          label: 'Noten',
-                          selected: _selectedIndex == 3,
-                          onTap: () => _onNavTap(3),
-                        ),
-                        const SizedBox(width: 4),
-                        _navIconBtn(
-                          cs: cs,
-                          icon: Icons.campaign_outlined,
-                          selectedIcon: Icons.campaign_rounded,
-                          label: l.navInfo,
-                          selected: _selectedIndex == 4,
-                          onTap: () => _onNavTap(4),
-                          tutorialHighlight: _isTutorialTarget(2),
-                        ),
-                        const SizedBox(width: 4),
-                        _navIconBtn(
-                          cs: cs,
-                          icon: Icons.settings_outlined,
-                          selectedIcon: Icons.settings_rounded,
-                          label: l.navMenu,
-                          selected: _selectedIndex == 5,
-                          onTap: () => _onNavTap(5),
-                          tutorialHighlight: _isTutorialTarget(3),
-                        ),
-                        const SizedBox(width: 4),
-                        _navIconBtn(
-                          cs: cs,
-                          icon: Icons.auto_awesome_outlined,
-                          selectedIcon: Icons.auto_awesome_rounded,
-                          label: l.navAi,
-                          selected: _selectedIndex == 6,
-                          onTap: () => _onNavTap(6),
-                        ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 520),
+      curve: _kSmoothBounce,
+      builder: (context, v, child) => Transform.translate(
+        offset: Offset(0, (1 - v) * 24),
+        child: Opacity(opacity: v.clamp(0, 1), child: child),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(30),
+        child: _withOptionalBackdropBlur(
+          sigmaX: 18,
+          sigmaY: 18,
+          child: const SizedBox.shrink(),
+          childBuilder: (enabled) => Container(
+            height: 72,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            decoration: BoxDecoration(
+              color: enabled
+                  ? cs.surfaceContainerHigh.withValues(alpha: 0.78)
+                  : cs.surfaceContainerHigh,
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(
+                color: cs.outlineVariant.withValues(alpha: 0.4),
               ),
-            ),
-            ),
-
-            const SizedBox(width: 14),
-
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0.0, end: 1.0),
-              duration: const Duration(milliseconds: 620),
-              curve: _kSmoothBounce,
-              builder: (context, value, child) {
-                return Transform.translate(
-                  offset: Offset(0, (1 - value) * 20),
-                  child: Transform.scale(
-                    scale: 0.92 + (value * 0.08),
-                    child: Opacity(opacity: value.clamp(0, 1), child: child),
-                  ),
-                );
-              },
-              child: AnimatedScale(
-                scale: timetableSelected ? 1.04 : 0.96,
-                duration: const Duration(milliseconds: 360),
-                curve: _kSmoothBounce,
-                child: _BouncyButton(
-                  onTap: () => _onNavTap(0),
-                  scaleTarget: 0.9,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 420),
-                    curve: _kSoftBounce,
-                    height: timetableSelected ? 74 : 62,
-                    width: timetableSelected ? 74 : 62,
-                    decoration: BoxDecoration(
-                      color: timetableSelected
-                          ? cs.primary
-                          : cs.surfaceContainerHigh.withValues(alpha: 0.95),
-                      borderRadius: BorderRadius.circular(
-                        timetableSelected ? 24 : 20,
-                      ),
-                      border: Border.all(
-                        color: _isTutorialTarget(0)
-                            ? cs.tertiary
-                            : timetableSelected
-                            ? cs.primary.withValues(alpha: 0.44)
-                            : cs.outlineVariant.withValues(alpha: 0.36),
-                        width: _isTutorialTarget(0) ? 2.0 : 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color:
-                              (timetableSelected
-                                      ? cs.primary
-                                      : cs.surfaceContainerHigh)
-                                  .withValues(alpha: 0.38),
-                          blurRadius: timetableSelected ? 22 : 14,
-                          offset: Offset(0, timetableSelected ? 8 : 5),
-                        ),
-                      ],
-                    ),
-                    child: Center(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 380),
-                        switchInCurve: _kSmoothBounce,
-                        switchOutCurve: _kSoftBounce,
-                        transitionBuilder: (child, anim) {
-                          final slide = Tween<Offset>(
-                            begin: const Offset(0, 0.2),
-                            end: Offset.zero,
-                          ).animate(anim);
-                          return FadeTransition(
-                            opacity: anim,
-                            child: SlideTransition(
-                              position: slide,
-                              child: ScaleTransition(
-                                scale: Tween<double>(
-                                  begin: 0.88,
-                                  end: 1.0,
-                                ).animate(anim),
-                                child: child,
-                              ),
-                            ),
-                          );
-                        },
-                        child: AnimatedRotation(
-                          turns: timetableSelected ? 0 : -0.04,
-                          duration: const Duration(milliseconds: 360),
-                          curve: _kSmoothBounce,
-                          child: Icon(
-                            timetableSelected
-                                ? Icons.watch_later_rounded
-                                : Icons.watch_later_outlined,
-                            key: ValueKey('timetable_$timetableSelected'),
-                            color: timetableSelected
-                                ? cs.onPrimary
-                                : cs.onSurfaceVariant,
-                            size: timetableSelected ? 36 : 30,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+              boxShadow: [
+                BoxShadow(
+                  color: cs.shadow.withValues(alpha: 0.14),
+                  blurRadius: 28,
+                  offset: const Offset(0, 10),
                 ),
-              ),
+              ],
             ),
-          ],
+            child: Row(
+              children: [
+                _navItem(cs, Icons.calendar_view_week_outlined,
+                    Icons.calendar_view_week_rounded, l.navWeek, 0),
+                _navItem(cs, Icons.menu_book_outlined, Icons.menu_book_rounded,
+                    'Hausaufgaben', 2),
+                _navItem(cs, Icons.grade_outlined, Icons.grade_rounded,
+                    'Noten', 3),
+                _navItem(cs, Icons.auto_awesome_outlined,
+                    Icons.auto_awesome_rounded, l.navAi, 6),
+                _navItem(cs, Icons.grid_view_outlined, Icons.grid_view_rounded,
+                    l.navMenu, -1,
+                    selectedOverride: moreSelected,
+                    tutorial: moreTutorial,
+                    onTap: () => _showMoreSheet(context, cs, l)),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _navIconBtn({
-    required ColorScheme cs,
-    required IconData icon,
-    required IconData selectedIcon,
-    required String label,
-    required bool selected,
-    required VoidCallback onTap,
-    bool tutorialHighlight = false,
-  }) {
-    return _BouncyButton(
-      onTap: onTap,
-      scaleTarget: 0.8,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 320),
-        curve: _kSoftBounce,
-        height: 48,
-        clipBehavior: Clip.antiAlias,
-        padding: EdgeInsets.symmetric(horizontal: selected ? 16 : 12),
-        decoration: BoxDecoration(
-          color: selected ? cs.primaryContainer : Colors.transparent,
-          borderRadius: BorderRadius.circular(100),
-          border: tutorialHighlight
-              ? Border.all(color: cs.tertiary, width: 2)
-              : selected
-              ? Border.all(color: cs.primary.withValues(alpha: 0.22), width: 1)
-              : Border.all(color: Colors.transparent, width: 0),
-          boxShadow: tutorialHighlight
-              ? [
-                  BoxShadow(
-                    color: cs.tertiary.withValues(alpha: 0.35),
-                    blurRadius: 14,
-                    spreadRadius: 1,
+  void _showMoreSheet(BuildContext context, ColorScheme cs, AppL10n l) {
+    final items = <(int, IconData, String)>[
+      (1, Icons.assignment_rounded, l.navExams),
+      (4, Icons.campaign_rounded, l.navInfo),
+      (5, Icons.settings_rounded, l.navMenu),
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: cs.surfaceContainerHigh,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (idx, icon, label) in items)
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    side: _isTutorialTarget(idx)
+                        ? BorderSide(color: cs.tertiary, width: 2)
+                        : BorderSide.none,
                   ),
-                ]
-              : null,
+                  selected: _selectedIndex == idx,
+                  selectedTileColor: cs.primaryContainer,
+                  leading: Icon(icon),
+                  title: Text(
+                    label,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _onNavTap(idx);
+                  },
+                ),
+            ],
+          ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              switchInCurve: _kSmoothBounce,
-              switchOutCurve: _kSoftBounce,
-              transitionBuilder: (child, anim) {
-                return ScaleTransition(scale: anim, child: child);
-              },
-              child: Icon(
-                selected ? selectedIcon : icon,
-                key: ValueKey(selected),
-                size: selected ? 23 : 26,
-                color: selected
-                    ? cs.onPrimaryContainer
-                    : cs.onSurfaceVariant.withValues(alpha: 0.8),
+      ),
+    );
+  }
+
+  Widget _navItem(
+    ColorScheme cs,
+    IconData icon,
+    IconData selectedIcon,
+    String label,
+    int index, {
+    bool? selectedOverride,
+    bool tutorial = false,
+    VoidCallback? onTap,
+  }) {
+    final selected = selectedOverride ?? _selectedIndex == index;
+    final highlight = tutorial || (index >= 0 && _isTutorialTarget(index));
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: _BouncyButton(
+          onTap: onTap ?? () => _onNavTap(index),
+          scaleTarget: 0.9,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                width: 56,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: selected ? cs.primaryContainer : Colors.transparent,
+                  borderRadius: BorderRadius.circular(16),
+                  border: highlight
+                      ? Border.all(color: cs.tertiary, width: 2)
+                      : null,
+                  boxShadow: highlight
+                      ? [
+                          BoxShadow(
+                            color: cs.tertiary.withValues(alpha: 0.4),
+                            blurRadius: 14,
+                          ),
+                        ]
+                      : null,
+                ),
+                child: Icon(
+                  selected ? selectedIcon : icon,
+                  size: 24,
+                  color: selected
+                      ? cs.onPrimaryContainer
+                      : cs.onSurfaceVariant,
+                ),
               ),
-            ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 320),
-              curve: _kSoftBounce,
-              alignment: Alignment.centerLeft,
-              child: selected
-                  ? Padding(
-                      padding: const EdgeInsets.only(left: 6),
-                      child: Text(
-                        label,
-                        style: GoogleFonts.outfit(
-                          color: cs.onPrimaryContainer,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14.5,
-                        ),
-                      ),
-                    )
-                  : const SizedBox.shrink(),
-            ),
-          ],
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.outfit(
+                  fontSize: 11.5,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  color: selected ? cs.onSurface : cs.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
